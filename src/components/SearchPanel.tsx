@@ -7,6 +7,8 @@ interface SearchPanelProps {
     onLocationChange: (lat: number, lon: number) => void;
     selectedPOI?: POIDetail | null;
     onPOISelect?: (poi: POIDetail | null) => void;
+    onReportClick?: () => void;
+    isAuthenticated?: boolean;
 }
 
 // Interface untuk POI dengan detail lengkap
@@ -39,7 +41,13 @@ interface POIDetail {
 }
 
 // Komponen panel pencarian
-const SearchPanel: React.FC<SearchPanelProps> = ({ onLocationChange, selectedPOI: propSelectedPOI, onPOISelect }) => {
+const SearchPanel: React.FC<SearchPanelProps> = ({ 
+    onLocationChange, 
+    selectedPOI: propSelectedPOI, 
+    onPOISelect, 
+    onReportClick,
+    isAuthenticated = false 
+}) => {
     const [selectedStatus, setSelectedStatus] = useState<string>('tidak_ada');
     const [currentLocation, setCurrentLocation] = useState<{ lat: number; lon: number } | null>(null);
     const [selectedPOI, setSelectedPOI] = useState<POIDetail | null>(null);
@@ -714,10 +722,20 @@ const SearchPanel: React.FC<SearchPanelProps> = ({ onLocationChange, selectedPOI
                             </div>
 
                             <button
-                                onClick={handleSubmitReport}
-                                className="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
+                                onClick={() => {
+                                    if (onReportClick) {
+                                        onReportClick();
+                                    } else {
+                                        handleSubmitReport();
+                                    }
+                                }}
+                                className={`w-full px-4 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 ${
+                                    isAuthenticated 
+                                        ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white' 
+                                        : 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white'
+                                }`}
                             >
-                                📤 Kirim Laporan
+                                {isAuthenticated ? '📤 Kirim Laporan' : '🔒 Masuk untuk Melaporkan'}
                             </button>
                         </div>
                     </div>
